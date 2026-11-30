@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dora's Music Player</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="https://i.ibb.co/Wv6ZCMnk/IMG-COM-202611240635530560.jpg?v=1">
-    <link rel="apple-touch-icon" href="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png?v=1">
     <style>
         * {
             box-sizing: border-box;
@@ -580,7 +578,7 @@
 
         <div class="history-section" id="historySection" style="display: none;">
             <div class="history-header">
-                <div class="history-label">Recently Played Songs</div>
+                <div class="history-label">Recently Played History</div>
                 <button class="clear-history-btn" id="clearHistoryBtn">Clear history</button>
             </div>
             <div class="history-list" id="historyList"></div>
@@ -767,7 +765,7 @@
             const currentOrigin = window.location.origin;
             const activeVid = videoId || 'dQw4w9WgXcQ';
             const embedCode = `<div style="width:100%;overflow:hidden;"><iframe allow="autoplay; encrypted-media" src="${currentOrigin}/Dora/?v=${activeVid}&ap=1&vol=100" style="display:block;width:100.5%;height:75px;border:none;margin-left:-0.25%;"></iframe></div>`;
-            showAlert('Embed Code', 'Copy the code snippet below to embed this music player seamlessly into your project.', true, embedCode);
+            showAlert('Embed Code', 'Copy the code below to embed this track into your project.', true, embedCode);
         });
 
         function handleUserSubmit() {
@@ -843,24 +841,12 @@
                         c1 = `rgb(${br}, ${bg}, ${bb})`;
                     }
 
-                    // Check if palette is flat/identical across samples; if so, create structured darkening/shadow offset tiers instead of flat brightening
+                    // Intelligent fallback tones to guarantee rich contrast if thumbnail palette is identical
                     let baseR = brightestColor.r, baseG = brightestColor.g, baseB = brightestColor.b;
-                    let sampleCheck = colors.slice(0, 5);
-                    let isFlatPalette = sampleCheck.every(col => Math.abs(col.r - baseR) < 15 && Math.abs(col.g - baseG) < 15 && Math.abs(col.b - baseB) < 15);
-
-                    let c2, c3, c4, c5;
-                    if (isFlatPalette) {
-                        // Automatically generate deep progressive shadow/darkness contrasts for rich depth
-                        c2 = `rgb(${Math.max(0, baseR - 30)}, ${Math.max(0, baseG - 30)}, ${Math.max(0, baseB - 30)})`;
-                        c3 = `rgb(${Math.max(0, baseR - 60)}, ${Math.max(0, baseG - 60)}, ${Math.max(0, baseB - 60)})`;
-                        c4 = `rgb(${Math.max(0, baseR - 90)}, ${Math.max(0, baseG - 90)}, ${Math.max(0, baseB - 90)})`;
-                        c5 = `rgb(${Math.max(0, baseR - 120)}, ${Math.max(0, baseG - 120)}, ${Math.max(0, baseB - 120)})`;
-                    } else {
-                        c2 = colors[Math.floor(colors.length/3)] ? `rgb(${colors[Math.floor(colors.length/3)].r}, ${colors[Math.floor(colors.length/3)].g}, ${colors[Math.floor(colors.length/3)].b})` : `rgb(${Math.max(0, baseR-40)}, ${Math.max(0, baseG-40)}, ${Math.max(0, baseB-40)})`;
-                        c3 = colors[Math.floor(colors.length/1.5)] ? `rgb(${colors[Math.floor(colors.length/1.5)].r}, ${colors[Math.floor(colors.length/1.5)].g}, ${colors[Math.floor(colors.length/1.5)].b})` : `rgb(${Math.min(255, baseR+30)}, ${Math.min(255, baseG+10)}, ${Math.min(255, baseB+50)})`;
-                        c4 = colors[colors.length-1] ? `rgb(${colors[colors.length-1].r}, ${colors[colors.length-1].g}, ${colors[colors.length-1].b})` : `rgb(${Math.max(0, baseR-70)}, ${Math.max(0, baseG-70)}, ${Math.max(0, baseB-70)})`;
-                        c5 = colors[Math.floor(colors.length/4)] ? `rgb(${colors[Math.floor(colors.length/4)].r}, ${colors[Math.floor(colors.length/4)].g}, ${colors[Math.floor(colors.length/4)].b})` : `rgb(20, 20, 25)`;
-                    }
+                    let c2 = colors[Math.floor(colors.length/3)] ? `rgb(${colors[Math.floor(colors.length/3)].r}, ${colors[Math.floor(colors.length/3)].g}, ${colors[Math.floor(colors.length/3)].b})` : `rgb(${Math.max(0, baseR-40)}, ${Math.max(0, baseG-40)}, ${Math.max(0, baseB-40)})`;
+                    let c3 = colors[Math.floor(colors.length/1.5)] ? `rgb(${colors[Math.floor(colors.length/1.5)].r}, ${colors[Math.floor(colors.length/1.5)].g}, ${colors[Math.floor(colors.length/1.5)].b})` : `rgb(${Math.min(255, baseR+30)}, ${Math.min(255, baseG+10)}, ${Math.min(255, baseB+50)})`;
+                    let c4 = colors[colors.length-1] ? `rgb(${colors[colors.length-1].r}, ${colors[colors.length-1].g}, ${colors[colors.length-1].b})` : `rgb(${Math.max(0, baseR-70)}, ${Math.max(0, baseG-70)}, ${Math.max(0, baseB-70)})`;
+                    let c5 = colors[Math.floor(colors.length/4)] ? `rgb(${colors[Math.floor(colors.length/4)].r}, ${colors[Math.floor(colors.length/4)].g}, ${colors[Math.floor(colors.length/4)].b})` : `rgb(20, 20, 25)`;
 
                     if (customColor) {
                         c1 = '#' + customColor;
