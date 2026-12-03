@@ -2,27 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dora's Music Player</title>
-    <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp">
+    <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" />
     <style>
         :root {
-            --bg-main: #0f0f0f;
-            --bg-panel: #171717;
-            --bg-panel-elevated: #222222;
-            --border-subtle: rgba(255, 255, 255, 0.12);
-            --border-accent: var(--c1, #ff3385);
-            --accent-primary: var(--c1, #ff3385);
-            --accent-secondary: var(--c3, #a855f7);
-            --accent-highlight: #f5f5f5;
-            --text-primary: #ffffff;
-            --text-secondary: #b3b3b3;
-            --text-muted: #7a7a7a;
-            --anim-dur: 260ms;
-            --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --sidebar-progress: 0;
-            --header-height: 64px;
-            --shell-max-w: 1200px;
+            --dt-bg-main: #05060a;
+            --dt-bg-panel: #0f1320;
+            --dt-bg-panel-elevated: #141a2b;
+            --dt-border-subtle: rgba(148, 163, 184, 0.14);
+            --dt-border-accent: rgba(56, 189, 248, 0.38);
+            --dt-accent-cyan: #38bdf8;
+            --dt-accent-violet: #a78bfa;
+            --dt-accent-lavender: #e2d2ff;
+            --dt-text-primary: #f1f5f9;
+            --dt-text-secondary: #94a3b8;
+            --dt-text-muted: #64748b;
+            --dt-anim-dur: 260ms;
+            --dt-anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --dt-sidebar-progress: 0;
+            --dt-header-height: 62px;
         }
 
         * {
@@ -33,35 +32,38 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        html, body {
-            background-color: var(--bg-main);
-            color: var(--text-primary);
+        /* Player sticks strictly to top, left, right with zero margin/padding */
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            width: 100vw;
             min-height: 100vh;
-            min-height: 100dvh;
             overflow-x: hidden;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            margin: 0;
+            padding: 0;
         }
 
-        body.has-nav-chrome {
-            padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+        body.has-chrome {
+            background-color: var(--dt-bg-main);
+            padding-top: var(--dt-header-height);
         }
 
-        /* ================= FIXED 100%-WIDTH HEADER (HIDDEN WHEN ?v= IS IN ADDRESS BAR) ================= */
-        .top-brand-bar {
+        /* ================= LANDING-STYLE HEADER & SIDEBAR (ONLY WHEN NO ?v= IN URL) ================= */
+        .dt-top-brand-bar {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             width: 100%;
-            height: var(--header-height);
+            height: var(--dt-header-height);
             z-index: 60;
-            background: rgba(15, 15, 15, 0.96);
-            border-bottom: 1px solid var(--border-subtle);
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-left: max(14px, env(safe-area-inset-left, 0px));
-            padding-right: max(14px, env(safe-area-inset-right, 0px));
-            display: flex;
+            background: rgba(5, 6, 10, 0.94);
+            border-bottom: 1px solid var(--dt-border-subtle);
+            padding: 10px 16px;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
@@ -69,27 +71,24 @@
             backface-visibility: hidden;
         }
 
-        body.embed-mode .top-brand-bar,
-        body.embed-mode .sidebar-backdrop,
-        body.embed-mode .sidebar-drawer {
-            display: none !important;
+        body.has-chrome .dt-top-brand-bar {
+            display: flex;
         }
 
-        .brand-left {
+        .dt-brand-left {
             display: flex;
             align-items: center;
             gap: 12px;
             min-width: 0;
-            flex: 1 1 auto;
         }
 
-        .menu-toggle-btn {
-            width: 40px;
-            height: 40px;
+        .dt-menu-toggle-btn {
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
+            background: var(--dt-bg-panel);
+            border: 1px solid var(--dt-border-subtle);
+            color: var(--dt-text-primary);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -97,24 +96,23 @@
             flex-shrink: 0;
             transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
         }
 
-        .menu-toggle-btn:hover {
-            border-color: var(--accent-primary);
-            background: var(--bg-panel-elevated);
+        .dt-menu-toggle-btn:hover {
+            border-color: var(--dt-accent-cyan);
+            background: var(--dt-bg-panel-elevated);
         }
 
-        .menu-toggle-btn:active {
+        .dt-menu-toggle-btn:active {
             transform: translate3d(0, 0, 0) scale(0.95);
         }
 
-        .logo-frame {
-            width: 40px;
-            height: 44px;
+        .dt-logo-frame {
+            width: 38px;
+            height: 42px;
             border-radius: 10px;
-            background: var(--bg-panel-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: var(--dt-bg-panel-elevated);
+            border: 1px solid rgba(226, 210, 255, 0.22);
             padding: 3px;
             display: flex;
             align-items: center;
@@ -123,262 +121,225 @@
             overflow: hidden;
         }
 
-        .logo-frame img {
+        .dt-logo-frame img {
             width: 100%;
             height: 100%;
             object-fit: contain;
             display: block;
-            transform: translate3d(0, 0, 0);
         }
 
-        .brand-text-wrap {
+        .dt-brand-text-wrap {
             display: flex;
             flex-direction: column;
             min-width: 0;
         }
 
-        .brand-name {
-            font-size: 1.15rem;
+        .dt-brand-name {
+            font-size: 1.12rem;
             font-weight: 800;
             letter-spacing: 0.2px;
-            background: linear-gradient(135deg, #ffffff 15%, var(--accent-highlight) 52%, var(--accent-primary) 100%);
+            background: linear-gradient(135deg, #ffffff 15%, var(--dt-accent-lavender) 55%, var(--dt-accent-cyan) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             line-height: 1.2;
-            white-space: nowrap;
         }
 
-        .brand-sub {
+        .dt-brand-sub {
             font-size: 11px;
-            color: var(--text-secondary);
+            color: var(--dt-text-secondary);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .header-profile-quick {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(255, 51, 133, 0.12);
-            border: 1px solid rgba(255, 51, 133, 0.34);
-            color: var(--accent-highlight);
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
-            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-            transform: translate3d(0, 0, 0);
-        }
-
-        .header-profile-quick:hover {
-            background: rgba(255, 51, 133, 0.22);
-            border-color: var(--accent-primary);
-            transform: translate3d(0, -1px, 0);
-        }
-
-        .hz-pill {
+        .dt-hz-pill {
             font-size: 10.5px;
             font-weight: 700;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: var(--accent-primary);
-            background: rgba(255, 51, 133, 0.12);
-            border: 1px solid rgba(255, 51, 133, 0.32);
-            padding: 4px 10px;
+            color: var(--dt-accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            padding: 4px 9px;
             border-radius: 999px;
             flex-shrink: 0;
-            letter-spacing: 0.3px;
         }
 
-        /* ================= SLIDE-OUT SIDEBAR (SAME STRUCTURE AS LANDING PAGE) ================= */
-        .sidebar-backdrop {
+        .dt-sidebar-backdrop {
+            display: none;
             position: fixed;
             inset: 0;
-            background: rgba(5, 5, 5, calc(0.42 * var(--sidebar-progress)));
-            opacity: var(--sidebar-progress);
+            background: rgba(2, 4, 10, calc(0.42 * var(--dt-sidebar-progress)));
+            opacity: var(--dt-sidebar-progress);
             visibility: hidden;
             z-index: 90;
             pointer-events: none;
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
-            contain: strict;
         }
 
-        .sidebar-backdrop.visible {
+        body.has-chrome .dt-sidebar-backdrop {
+            display: block;
+        }
+
+        .dt-sidebar-backdrop.visible {
             visibility: visible;
             pointer-events: auto;
         }
 
-        .sidebar-drawer {
+        .dt-sidebar-drawer {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             bottom: 0;
-            width: 292px;
+            width: 288px;
             max-width: 85vw;
-            background: #121212;
-            border-right: 1px solid var(--border-subtle);
+            background: #0a0d17;
+            border-right: 1px solid var(--dt-border-subtle);
             z-index: 100;
-            display: flex;
             flex-direction: column;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
             visibility: hidden;
-            transform: translate3d(calc((1 - var(--sidebar-progress)) * -100%), 0, 0);
+            transform: translate3d(calc((1 - var(--dt-sidebar-progress)) * -100%), 0, 0);
             backface-visibility: hidden;
-            contain: layout style paint;
         }
 
-        .sidebar-drawer.visible {
+        body.has-chrome .dt-sidebar-drawer {
+            display: flex;
+        }
+
+        .dt-sidebar-drawer.visible {
             visibility: visible;
         }
 
-        .sidebar-header {
+        .dt-sidebar-header {
             padding: 14px 16px;
-            border-bottom: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--dt-border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
         }
 
-        .sidebar-brand {
+        .dt-sidebar-brand {
             display: flex;
             align-items: center;
             gap: 10px;
-            min-width: 0;
         }
 
-        .sidebar-logo-box {
+        .dt-sidebar-logo-box {
             width: 34px;
             height: 38px;
             border-radius: 8px;
-            background: rgba(255, 51, 133, 0.14);
-            border: 1px solid rgba(255, 51, 133, 0.3);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             padding: 2px;
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
         }
 
-        .sidebar-logo-box img {
+        .dt-sidebar-logo-box img {
             width: 100%;
             height: 100%;
             object-fit: contain;
         }
 
-        .sidebar-title {
+        .dt-sidebar-title {
             font-size: 14px;
             font-weight: 800;
-            color: var(--accent-highlight);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            color: var(--dt-accent-lavender);
         }
 
-        .sidebar-close-btn {
-            width: 34px;
-            height: 34px;
+        .dt-sidebar-close-btn {
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
+            background: var(--dt-bg-panel);
+            border: 1px solid var(--dt-border-subtle);
+            color: var(--dt-text-secondary);
             font-size: 20px;
             line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            flex-shrink: 0;
             transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
             transform: translate3d(0, 0, 0);
         }
 
-        .sidebar-close-btn:hover {
+        .dt-sidebar-close-btn:hover {
             color: #ffffff;
-            border-color: var(--accent-primary);
-            background: var(--bg-panel-elevated);
+            border-color: var(--dt-accent-cyan);
+            background: var(--dt-bg-panel-elevated);
         }
 
-        .sidebar-close-btn:active {
+        .dt-sidebar-close-btn:active {
             transform: translate3d(0, 0, 0) scale(0.94);
         }
 
-        .sidebar-nav {
+        .dt-sidebar-nav {
             padding: 14px 12px;
             display: flex;
             flex-direction: column;
             gap: 6px;
             overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
             flex: 1;
         }
 
-        .sidebar-section-label {
+        .dt-sidebar-section-label {
             font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: var(--text-muted);
+            color: var(--dt-text-muted);
             padding: 8px 10px 4px;
         }
 
-        .nav-item {
+        .dt-nav-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 11px 12px;
+            padding: 10px 12px;
             border-radius: 10px;
             text-decoration: none;
-            color: var(--text-primary);
+            color: var(--dt-text-primary);
             background: transparent;
             border: 1px solid transparent;
             font-size: 13.5px;
             font-weight: 600;
             transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
         }
 
-        .nav-item:hover {
-            background: var(--bg-panel);
-            border-color: var(--border-subtle);
+        .dt-nav-item:hover {
+            background: var(--dt-bg-panel);
+            border-color: var(--dt-border-subtle);
             transform: translate3d(3px, 0, 0);
         }
 
-        .nav-item.active {
-            background: rgba(255, 51, 133, 0.14);
-            border-color: rgba(255, 51, 133, 0.4);
-            color: var(--accent-primary);
+        .dt-nav-item.active {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: var(--dt-accent-cyan);
         }
 
-        .nav-item.is-soon {
-            color: var(--text-secondary);
+        .dt-nav-item.is-soon {
+            color: var(--dt-text-secondary);
         }
 
-        .nav-item.profile-link {
-            background: rgba(168, 85, 247, 0.1);
-            border-color: rgba(168, 85, 247, 0.28);
-            color: var(--accent-highlight);
+        .dt-nav-item.profile-link {
+            background: rgba(167, 139, 250, 0.08);
+            border-color: rgba(167, 139, 250, 0.24);
+            color: var(--dt-accent-lavender);
         }
 
-        .nav-item.profile-link:hover {
-            background: rgba(168, 85, 247, 0.18);
-            border-color: rgba(168, 85, 247, 0.5);
+        .dt-nav-item.profile-link:hover {
+            background: rgba(167, 139, 250, 0.15);
+            border-color: rgba(167, 139, 250, 0.45);
         }
 
-        .nav-badge {
+        .dt-nav-badge {
             font-size: 10px;
             font-weight: 700;
             padding: 2px 7px;
@@ -388,42 +349,71 @@
             flex-shrink: 0;
         }
 
-        .nav-badge.live {
-            background: rgba(255, 51, 133, 0.18);
-            color: var(--accent-primary);
-            border: 1px solid rgba(255, 51, 133, 0.4);
+        .dt-nav-badge.live {
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--dt-accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
-        .nav-badge.soon {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
-            border: 1px solid rgba(255, 255, 255, 0.16);
+        .dt-nav-badge.soon {
+            background: rgba(148, 163, 184, 0.12);
+            color: var(--dt-text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.24);
         }
 
-        .sidebar-footer {
+        .dt-sidebar-footer {
             padding: 12px 16px;
-            border-top: 1px solid var(--border-subtle);
+            border-top: 1px solid var(--dt-border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             font-size: 11.5px;
-            color: var(--text-muted);
+            color: var(--dt-text-muted);
         }
 
-        .sidebar-version {
+        .dt-sidebar-version {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             font-size: 11px;
             font-weight: 700;
-            color: var(--accent-primary);
-            background: rgba(255, 51, 133, 0.12);
-            border: 1px solid rgba(255, 51, 133, 0.3);
+            color: var(--dt-accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             padding: 2px 8px;
             border-radius: 999px;
             flex-shrink: 0;
         }
 
-        /* ================= MUSIC PLAYER & CONTROLS ================= */
+        .dt-toast-banner {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translate3d(-50%, 24px, 0);
+            background: #13192b;
+            border: 1px solid var(--dt-border-accent);
+            color: var(--dt-text-primary);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 120;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--dt-anim-dur) var(--dt-anim-ease), transform var(--dt-anim-dur) var(--dt-anim-ease);
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        body.has-chrome .dt-toast-banner {
+            display: block;
+        }
+
+        .dt-toast-banner.show {
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+        }
+
         @keyframes gradientAnimation {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -435,7 +425,8 @@
             background: linear-gradient(135deg, var(--c5, #1a1a1a), var(--c2, #0f0f0f), var(--c3, #2a1b3d), var(--c4, #111));
             background-size: 300% 300%;
             animation: gradientAnimation 12s ease infinite;
-            animation-play-state: paused;
+            animation-play-state: paused; /* Paused by default until playing */
+            
             border-radius: 0px;
             overflow: hidden;
             display: flex;
@@ -462,6 +453,7 @@
             backdrop-filter: blur(4px);
         }
 
+        /* Left side YouTube Link Thumbnail & Info */
         .track-left {
             display: flex;
             align-items: center;
@@ -520,6 +512,7 @@
             text-shadow: 0 1px 2px rgba(0,0,0,0.8);
         }
 
+        /* Marquee Container with Left-Only Seamless Loop */
         .marquee-container {
             width: 100%;
             overflow: hidden;
@@ -561,6 +554,7 @@
             text-shadow: 0 1px 2px rgba(0,0,0,0.8);
         }
 
+        /* Controls */
         .controls {
             display: flex;
             align-items: center;
@@ -610,6 +604,7 @@
             filter: drop-shadow(0 0 6px var(--c1));
         }
 
+        /* Bottom Progress / Seek Bar with All-Sides Glow */
         .progress-bar-container {
             width: 100%;
             height: 6px;
@@ -636,7 +631,7 @@
             gap: 12px;
             padding: 16px;
             width: 100%;
-            max-width: min(600px, var(--shell-max-w));
+            max-width: 600px;
             margin: 0 auto;
         }
 
@@ -789,6 +784,7 @@
             color: #ff4444;
         }
 
+        /* See All / See Less Link Style Button */
         .history-toggle-btn {
             background: none;
             border: none;
@@ -897,143 +893,73 @@
         .custom-alert-btn:hover {
             opacity: 0.85;
         }
-
-        /* Toast for Coming Soon Links */
-        .toast-banner {
-            position: fixed;
-            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-            left: 50%;
-            transform: translate3d(-50%, 24px, 0);
-            background: #1a1a1a;
-            border: 1px solid var(--accent-primary);
-            color: var(--text-primary);
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 600;
-            z-index: 120;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
-            backface-visibility: hidden;
-            max-width: 92vw;
-            text-align: center;
-        }
-
-        .toast-banner.show {
-            opacity: 1;
-            transform: translate3d(-50%, 0, 0);
-        }
-
-        @media (min-width: 640px) {
-            :root {
-                --header-height: 68px;
-            }
-            .header-profile-quick {
-                display: inline-flex;
-            }
-            .sidebar-drawer {
-                width: 310px;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            :root {
-                --header-height: 72px;
-            }
-            .top-brand-bar {
-                padding-left: 32px;
-                padding-right: 32px;
-            }
-            .brand-name {
-                font-size: 1.25rem;
-            }
-            .sidebar-drawer {
-                width: 320px;
-            }
-        }
-
-        @media (max-width: 359px) {
-            :root {
-                --header-height: 58px;
-            }
-            .brand-sub {
-                display: none;
-            }
-        }
     </style>
 </head>
 <body>
 
-    <!-- FIXED 100%-WIDTH TOP BAR (HIDDEN ONLY WHEN ADDRESS BAR HAS ?v=) -->
-    <header class="top-brand-bar" id="topHeader">
-        <div class="brand-left">
-            <button type="button" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu">
+    <!-- LANDING-STYLE TOP BAR (Hidden when ?v= is present in address bar) -->
+    <header class="dt-top-brand-bar" id="dtTopBar">
+        <div class="dt-brand-left">
+            <button type="button" class="dt-menu-toggle-btn" id="dtOpenSidebarBtn" aria-label="Open Navigation Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
                 </svg>
             </button>
-            <div class="logo-frame">
-                <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" alt="DoraTools Logo" decoding="async" />
+            <div class="dt-logo-frame">
+                <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
             </div>
-            <div class="brand-text-wrap">
-                <span class="brand-name">DoraTools</span>
-                <span class="brand-sub">Music Player &amp; Creator Suite</span>
+            <div class="dt-brand-text-wrap">
+                <div class="dt-brand-name">DoraTools</div>
+                <span class="dt-brand-sub">Dora's Music Player</span>
             </div>
         </div>
-        <div class="header-right">
-            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="header-profile-quick">
-                <span>Dora on Joyland</span>
-                <span aria-hidden="true">&#8599;</span>
-            </a>
-            <span class="hz-pill" id="hzBadge">60Hz</span>
-        </div>
+        <span class="dt-hz-pill" id="dtHzBadge">60Hz</span>
     </header>
 
-    <!-- SIDEBAR BACKDROP & DRAWER (EXACT LANDING PAGE STRUCTURE, MUSIC PLAYER COLOR PALETTE) -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
-        <div class="sidebar-header">
-            <div class="sidebar-brand">
-                <div class="sidebar-logo-box">
-                    <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" alt="DoraTools" decoding="async" />
+    <!-- LANDING-STYLE SIDEBAR BACKDROP & DRAWER (Hidden when ?v= is present in address bar) -->
+    <div class="dt-sidebar-backdrop" id="dtSidebarBackdrop"></div>
+    <aside class="dt-sidebar-drawer" id="dtSidebarDrawer" aria-label="Module Navigation">
+        <div class="dt-sidebar-header">
+            <div class="dt-sidebar-brand">
+                <div class="dt-sidebar-logo-box">
+                    <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools" decoding="async" />
                 </div>
-                <span class="sidebar-title">DoraTools Navigation</span>
+                <span class="dt-sidebar-title">DoraTools Navigation</span>
             </div>
-            <button type="button" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar">&times;</button>
+            <button type="button" class="dt-sidebar-close-btn" id="dtCloseSidebarBtn" aria-label="Close Sidebar">&times;</button>
         </div>
 
-        <nav class="sidebar-nav">
-            <div class="sidebar-section-label">Overview</div>
-            <a href="./index.html" class="nav-item" id="navHome">
+        <nav class="dt-sidebar-nav">
+            <div class="dt-sidebar-section-label">Overview</div>
+            <a href="./index.html" class="dt-nav-item">
                 <span>Home</span>
             </a>
 
-            <div class="sidebar-section-label">Creator Modules</div>
-            <a href="./Music.html" class="nav-item active">
+            <div class="dt-sidebar-section-label">Creator Modules</div>
+            <a href="#top" class="dt-nav-item active" id="dtNavMusic">
                 <span>Dora's Music Player</span>
-                <span class="nav-badge live">Live</span>
+                <span class="dt-nav-badge live">Live</span>
             </a>
-            <a href="./Greeting-Designer.html" class="nav-item is-soon" data-soon="Greeting Designer">
+            <a href="./Greeting-Designer.html" class="dt-nav-item is-soon" data-soon="Greeting Designer">
                 <span>Greeting Designer</span>
-                <span class="nav-badge soon">Soon</span>
+                <span class="dt-nav-badge soon">Soon</span>
             </a>
-            <a href="./UI-Redesigner.html" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
+            <a href="./UI-Redesigner.html" class="dt-nav-item is-soon" data-soon="Joyland UI Redesigner">
                 <span>UI Redesigner</span>
-                <span class="nav-badge soon">Soon</span>
+                <span class="dt-nav-badge soon">Soon</span>
             </a>
 
-            <div class="sidebar-section-label">Creator Profile</div>
-            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
+            <div class="dt-sidebar-section-label">Creator Profile</div>
+            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="dt-nav-item profile-link">
                 <span>Joyland Profile — Dora</span>
             </a>
         </nav>
 
-        <div class="sidebar-footer">
+        <div class="dt-sidebar-footer">
             <span>DoraTools by Dora</span>
-            <span class="sidebar-version">v1.0.0</span>
+            <span class="dt-sidebar-version">v1.0.0</span>
         </div>
     </aside>
 
@@ -1116,180 +1042,11 @@
     <!-- Dynamic YouTube Player Container Host -->
     <div id="playerContainerHost"></div>
 
-    <!-- Status Toast -->
-    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+    <!-- STATUS TOAST (Only when header/sidebar is active) -->
+    <div class="dt-toast-banner" id="dtToastBanner" role="status" aria-live="polite"></div>
 
     <script>
-        // =========================================================================
-        // ADDRESS BAR ?v= CHECK: HIDE HEADER & SIDEBAR ONLY WHEN ?v= IS IN URL
-        // (Does NOT hide when playing a song from the input box or history)
-        // =========================================================================
-        const initialUrlParams = new URLSearchParams(window.location.search);
-        const hasAddressBarVideoId = Boolean(initialUrlParams.get('v'));
-
-        if (hasAddressBarVideoId) {
-            document.body.classList.add('embed-mode');
-        } else {
-            document.body.classList.add('has-nav-chrome');
-        }
-
-        // =========================================================================
-        // ADAPTIVE 60Hz–90Hz REFRESH-RATE ENGINE & LANDING-STYLE SIDEBAR
-        // =========================================================================
-        (function () {
-            "use strict";
-
-            if (hasAddressBarVideoId) return;
-
-            const hzBadge = document.getElementById("hzBadge");
-            const MotionEngine = {
-                targetHz: 60,
-                frameInterval: 1000 / 60,
-
-                detectDisplayHz() {
-                    let frames = 0;
-                    let startTime = null;
-
-                    const sample = (now) => {
-                        if (startTime === null) startTime = now;
-                        frames++;
-                        const elapsed = now - startTime;
-
-                        if (elapsed < 360) {
-                            requestAnimationFrame(sample);
-                            return;
-                        }
-
-                        const measuredHz = Math.round((frames * 1000) / elapsed);
-                        this.targetHz = measuredHz >= 82 ? 90 : 60;
-                        this.frameInterval = 1000 / this.targetHz;
-
-                        const dur = this.targetHz === 90 ? "230ms" : "260ms";
-                        document.documentElement.style.setProperty("--anim-dur", dur);
-
-                        if (hzBadge) {
-                            hzBadge.textContent = `${this.targetHz}Hz`;
-                        }
-                    };
-
-                    requestAnimationFrame(sample);
-                },
-
-                animate(durationMs, onStep, onDone) {
-                    const start = performance.now();
-                    let lastTick = start;
-
-                    const loop = (now) => {
-                        const elapsedTotal = now - start;
-                        const delta = now - lastTick;
-
-                        if (delta >= this.frameInterval * 0.92 || elapsedTotal >= durationMs) {
-                            lastTick = now;
-                            const rawT = Math.min(1, elapsedTotal / durationMs);
-                            const eased = 1 - Math.pow(1 - rawT, 3);
-                            onStep(eased);
-                        }
-
-                        if (elapsedTotal < durationMs) {
-                            requestAnimationFrame(loop);
-                        } else if (onDone) {
-                            onDone();
-                        }
-                    };
-
-                    requestAnimationFrame(loop);
-                }
-            };
-
-            MotionEngine.detectDisplayHz();
-
-            const openSidebarBtn = document.getElementById("openSidebarBtn");
-            const closeSidebarBtn = document.getElementById("closeSidebarBtn");
-            const sidebarDrawer = document.getElementById("sidebarDrawer");
-            const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-            const toastBanner = document.getElementById("toastBanner");
-
-            let sidebarProgress = 0;
-            let sidebarAnimToken = 0;
-            let isSidebarOpen = false;
-            let toastTimer = null;
-
-            function setSidebarVisual(p) {
-                sidebarProgress = Math.max(0, Math.min(1, p));
-                document.documentElement.style.setProperty("--sidebar-progress", sidebarProgress.toFixed(3));
-                if (sidebarProgress > 0.001) {
-                    sidebarDrawer.classList.add("visible");
-                    sidebarBackdrop.classList.add("visible");
-                } else {
-                    sidebarDrawer.classList.remove("visible");
-                    sidebarBackdrop.classList.remove("visible");
-                }
-            }
-
-            function openSidebar() {
-                if (isSidebarOpen && sidebarProgress >= 0.999) return;
-                isSidebarOpen = true;
-                const token = ++sidebarAnimToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 230 : 260;
-
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarAnimToken) return;
-                    setSidebarVisual(startP + (1 - startP) * eased);
-                }, () => {
-                    if (token === sidebarAnimToken) setSidebarVisual(1);
-                });
-            }
-
-            function closeSidebar() {
-                if (!isSidebarOpen && sidebarProgress <= 0.001) return;
-                isSidebarOpen = false;
-                const token = ++sidebarAnimToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 210 : 240;
-
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarAnimToken) return;
-                    setSidebarVisual(startP * (1 - eased));
-                }, () => {
-                    if (token === sidebarAnimToken) {
-                        setSidebarVisual(0);
-                    }
-                });
-            }
-
-            function showToast(msg) {
-                toastBanner.textContent = msg;
-                toastBanner.classList.add("show");
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toastBanner.classList.remove("show");
-                }, 2500);
-            }
-
-            openSidebarBtn.addEventListener("click", openSidebar);
-            closeSidebarBtn.addEventListener("click", closeSidebar);
-            sidebarBackdrop.addEventListener("click", closeSidebar);
-
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && isSidebarOpen) {
-                    closeSidebar();
-                }
-            });
-
-            document.querySelectorAll("[data-soon]").forEach((el) => {
-                el.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    const toolName = el.getAttribute("data-soon") || "This module";
-                    closeSidebar();
-                    showToast(`${toolName} is currently under construction — coming soon!`);
-                });
-            });
-        })();
-
-        // =========================================================================
-        // CUSTOM ALERT & PLAYER LOGIC
-        // =========================================================================
+        // Custom Alert & Modal Functions
         function showAlert(title, message, isEmbed = false, embedText = '') {
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('customAlertMessage').innerText = message;
@@ -1338,6 +1095,148 @@
         const autoplay = urlParams.get('ap') === '1' ? 1 : 0;
         const volume = parseInt(urlParams.get('vol') || '100', 10);
 
+        // Header + sidebar appear ONLY when the address bar has NO video ID (?v=),
+        // and stay hidden when ?v= is present—even when playing/loading tracks inside the player.
+        const hasAddressBarVideoId = Boolean(videoId && videoId.trim().length > 0);
+        if (!hasAddressBarVideoId) {
+            document.body.classList.add('has-chrome');
+        }
+
+        // Landing-style Header & Sidebar Controller
+        (function initLandingChrome() {
+            if (!document.body.classList.contains('has-chrome')) return;
+
+            const hzBadge = document.getElementById('dtHzBadge');
+            const MotionEngine = {
+                targetHz: 60,
+                frameInterval: 1000 / 60,
+                detectDisplayHz() {
+                    let frames = 0;
+                    let startTime = null;
+                    const sample = (now) => {
+                        if (startTime === null) startTime = now;
+                        frames++;
+                        const elapsed = now - startTime;
+                        if (elapsed < 360) {
+                            requestAnimationFrame(sample);
+                            return;
+                        }
+                        const measuredHz = Math.round((frames * 1000) / elapsed);
+                        this.targetHz = measuredHz >= 82 ? 90 : 60;
+                        this.frameInterval = 1000 / this.targetHz;
+                        document.documentElement.style.setProperty('--dt-anim-dur', this.targetHz === 90 ? '230ms' : '260ms');
+                        if (hzBadge) hzBadge.textContent = `${this.targetHz}Hz`;
+                    };
+                    requestAnimationFrame(sample);
+                },
+                animate(durationMs, onStep, onDone) {
+                    const start = performance.now();
+                    let lastTick = start;
+                    const loop = (now) => {
+                        const elapsedTotal = now - start;
+                        const delta = now - lastTick;
+                        if (delta >= this.frameInterval * 0.92 || elapsedTotal >= durationMs) {
+                            lastTick = now;
+                            const rawT = Math.min(1, elapsedTotal / durationMs);
+                            const eased = 1 - Math.pow(1 - rawT, 3);
+                            onStep(eased);
+                        }
+                        if (elapsedTotal < durationMs) {
+                            requestAnimationFrame(loop);
+                        } else if (onDone) {
+                            onDone();
+                        }
+                    };
+                    requestAnimationFrame(loop);
+                }
+            };
+            MotionEngine.detectDisplayHz();
+
+            const openBtn = document.getElementById('dtOpenSidebarBtn');
+            const closeBtn = document.getElementById('dtCloseSidebarBtn');
+            const drawer = document.getElementById('dtSidebarDrawer');
+            const backdrop = document.getElementById('dtSidebarBackdrop');
+            const navMusic = document.getElementById('dtNavMusic');
+            const toastBanner = document.getElementById('dtToastBanner');
+
+            let sidebarProgress = 0;
+            let sidebarToken = 0;
+            let isSidebarOpen = false;
+            let toastTimer = null;
+
+            function setSidebarVisual(p) {
+                sidebarProgress = Math.max(0, Math.min(1, p));
+                document.documentElement.style.setProperty('--dt-sidebar-progress', sidebarProgress.toFixed(3));
+                if (sidebarProgress > 0.001) {
+                    drawer.classList.add('visible');
+                    backdrop.classList.add('visible');
+                } else {
+                    drawer.classList.remove('visible');
+                    backdrop.classList.remove('visible');
+                }
+            }
+
+            function openSidebar() {
+                if (isSidebarOpen && sidebarProgress >= 0.999) return;
+                isSidebarOpen = true;
+                const token = ++sidebarToken;
+                const startP = sidebarProgress;
+                const duration = MotionEngine.targetHz === 90 ? 230 : 260;
+                MotionEngine.animate(duration, (eased) => {
+                    if (token !== sidebarToken) return;
+                    setSidebarVisual(startP + (1 - startP) * eased);
+                }, () => {
+                    if (token === sidebarToken) setSidebarVisual(1);
+                });
+            }
+
+            function closeSidebar() {
+                if (!isSidebarOpen && sidebarProgress <= 0.001) return;
+                isSidebarOpen = false;
+                const token = ++sidebarToken;
+                const startP = sidebarProgress;
+                const duration = MotionEngine.targetHz === 90 ? 210 : 240;
+                MotionEngine.animate(duration, (eased) => {
+                    if (token !== sidebarToken) return;
+                    setSidebarVisual(startP * (1 - eased));
+                }, () => {
+                    if (token === sidebarToken) setSidebarVisual(0);
+                });
+            }
+
+            function showToast(msg) {
+                if (!toastBanner) return;
+                toastBanner.textContent = msg;
+                toastBanner.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove('show');
+                }, 2500);
+            }
+
+            openBtn.addEventListener('click', openSidebar);
+            closeBtn.addEventListener('click', closeSidebar);
+            backdrop.addEventListener('click', closeSidebar);
+
+            navMusic.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeSidebar();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isSidebarOpen) closeSidebar();
+            });
+
+            document.querySelectorAll('#dtSidebarDrawer [data-soon]').forEach((el) => {
+                el.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const toolName = el.getAttribute('data-soon') || 'This module';
+                    closeSidebar();
+                    showToast(`${toolName} is currently under construction — coming soon!`);
+                });
+            });
+        })();
+
         let player;
         let isPlaying = false;
         let isLooping = false;
@@ -1345,6 +1244,7 @@
         let currentTitle = '';
         let isHistoryExpanded = false;
 
+        // LocalStorage History Management (Limit 100 tracks)
         function getHistory() {
             try {
                 return JSON.parse(localStorage.getItem('dora_music_history') || '[]');
@@ -1364,7 +1264,7 @@
         }
 
         function removeHistoryItem(vid, event) {
-            event.stopPropagation();
+            event.stopPropagation(); // Prevent triggering the track click
             let history = getHistory().filter(item => item.vid !== vid);
             try {
                 localStorage.setItem('dora_music_history', JSON.stringify(history));
@@ -1395,6 +1295,7 @@
             if (history.length > 0) {
                 section.style.display = 'flex';
 
+                // Determine display count based on expansion state
                 const displayLimit = isHistoryExpanded ? history.length : 4;
                 const visibleHistory = history.slice(0, displayLimit);
 
@@ -1423,6 +1324,7 @@
                     list.appendChild(div);
                 });
 
+                // Show 'See all' / 'See less' button only if there are more than 4 items
                 if (history.length > 4) {
                     toggleBtn.style.display = 'block';
                     toggleBtn.innerText = isHistoryExpanded ? 'See less' : 'See all';
@@ -1526,6 +1428,7 @@
                         }
                     }
 
+                    // Brighten and boost ONLY --c1
                     let c1 = `rgb(${brightestColor.r}, ${brightestColor.g}, ${brightestColor.b})`;
                     let brightestBrightness = (brightestColor.r * 299 + brightestColor.g * 587 + brightestColor.b * 114) / 1000;
                     if (brightestBrightness < 90) {
@@ -1536,6 +1439,7 @@
                         c1 = `rgb(${br}, ${bg}, ${bb})`;
                     }
 
+                    // Intelligent fallback tones to guarantee rich contrast if thumbnail palette is identical
                     let baseR = brightestColor.r, baseG = brightestColor.g, baseB = brightestColor.b;
                     let c2 = colors[Math.floor(colors.length/3)] ? `rgb(${colors[Math.floor(colors.length/3)].r}, ${colors[Math.floor(colors.length/3)].g}, ${colors[Math.floor(colors.length/3)].b})` : `rgb(${Math.max(0, baseR-40)}, ${Math.max(0, baseG-40)}, ${Math.max(0, baseB-40)})`;
                     let c3 = colors[Math.floor(colors.length/1.5)] ? `rgb(${colors[Math.floor(colors.length/1.5)].r}, ${colors[Math.floor(colors.length/1.5)].g}, ${colors[Math.floor(colors.length/1.5)].b})` : `rgb(${Math.min(255, baseR+30)}, ${Math.min(255, baseG+10)}, ${Math.min(255, baseB+50)})`;
@@ -1723,3 +1627,4 @@
     </script>
 </body>
 </html>
+
