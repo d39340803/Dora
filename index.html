@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dora's Music Player</title>
+    <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp">
     <style>
         * {
             box-sizing: border-box;
@@ -25,6 +26,176 @@
             align-items: stretch;
             margin: 0;
             padding: 0;
+        }
+
+        /* ================= HEADER & SIDEBAR (HIDDEN WHEN ?v= IS PRESENT) ================= */
+        .site-header {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            background: #141418;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        body.show-chrome .site-header {
+            display: flex;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .sidebar-open-btn {
+            background: #1e1e26;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 6px;
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .sidebar-open-btn:hover {
+            background: #282834;
+            border-color: var(--c1, #ff3385);
+        }
+
+        .header-brand {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f5f5f5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-brand span {
+            color: var(--c1, #ff3385);
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 990;
+        }
+
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        .sidebar-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 264px;
+            max-width: 82vw;
+            background: #141418;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: translate3d(-100%, 0, 0);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .sidebar-drawer.open {
+            transform: translate3d(0, 0, 0);
+        }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .sidebar-close-btn {
+            background: #1e1e26;
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .sidebar-close-btn:hover {
+            color: #fff;
+            background: #2a2a36;
+        }
+
+        .sidebar-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #ddd;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .sidebar-link:hover {
+            background: #1f1f27;
+            color: #fff;
+        }
+
+        .sidebar-link.active {
+            background: rgba(255, 51, 133, 0.14);
+            color: var(--c1, #ff3385);
+            font-weight: 600;
+        }
+
+        .sidebar-foot {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #888;
         }
 
         @keyframes gradientAnimation {
@@ -510,6 +681,42 @@
 </head>
 <body>
 
+    <!-- Top Header (Hidden when ?v= video ID is in URL) -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-left">
+            <button type="button" class="sidebar-open-btn" id="openSidebarBtn" aria-label="Open menu" title="Open menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="header-brand">Dora<span>Tools</span> · Music Player</div>
+        </div>
+    </header>
+
+    <!-- Sidebar Backdrop & Drawer (Hidden when ?v= video ID is in URL) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Navigation sidebar">
+        <div>
+            <div class="sidebar-top">
+                <span class="sidebar-title">DoraTools</span>
+                <button type="button" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close menu" title="Close menu">&times;</button>
+            </div>
+            <nav class="sidebar-links">
+                <a href="./index.html" class="sidebar-link">Home</a>
+                <a href="./Music.html" class="sidebar-link active">Dora's Music Player</a>
+                <a href="./Greeting-Designer.html" class="sidebar-link">Greeting Designer</a>
+                <a href="./UI-Redesigner.html" class="sidebar-link">UI Redesigner</a>
+                <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="sidebar-link">Joyland Profile — Dora</a>
+            </nav>
+        </div>
+        <div class="sidebar-foot">
+            <span>DoraTech</span>
+            <span>v1.0.0</span>
+        </div>
+    </aside>
+
     <!-- Custom Alert / Modal Overlay -->
     <div id="customAlertOverlay">
         <div class="custom-alert-box">
@@ -639,6 +846,42 @@
         const autoplay = urlParams.get('ap') === '1' ? 1 : 0;
         const volume = parseInt(urlParams.get('vol') || '100', 10);
 
+        const sidebarDrawer = document.getElementById('sidebarDrawer');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function setSidebarOpen(open) {
+            if (!hasVideoParamInUrl()) {
+                sidebarDrawer.classList.toggle('open', open);
+                sidebarBackdrop.classList.toggle('open', open);
+            } else {
+                sidebarDrawer.classList.remove('open');
+                sidebarBackdrop.classList.remove('open');
+            }
+        }
+
+        function hasVideoParamInUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const paramV = params.get('v');
+            return Boolean((paramV && paramV.trim()) || (videoId && videoId.trim()));
+        }
+
+        function syncHeaderAndSidebarVisibility() {
+            const hideChrome = hasVideoParamInUrl();
+            document.body.classList.toggle('show-chrome', !hideChrome);
+            if (hideChrome) {
+                sidebarDrawer.classList.remove('open');
+                sidebarBackdrop.classList.remove('open');
+            }
+        }
+
+        document.getElementById('openSidebarBtn').addEventListener('click', () => setSidebarOpen(true));
+        document.getElementById('closeSidebarBtn').addEventListener('click', () => setSidebarOpen(false));
+        sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setSidebarOpen(false);
+        });
+        window.addEventListener('popstate', syncHeaderAndSidebarVisibility);
+
         let player;
         let isPlaying = false;
         let isLooping = false;
@@ -721,6 +964,7 @@
 
                     div.addEventListener('click', () => {
                         videoId = item.vid;
+                        syncHeaderAndSidebarVisibility();
                         initPlayer(item.vid, 1);
                     });
                     list.appendChild(div);
@@ -745,6 +989,8 @@
             const match = input.match(regExp);
             return (match && match[2].length === 11) ? match[2] : (input.length === 11 ? input : null);
         }
+
+        syncHeaderAndSidebarVisibility();
 
         if (videoId) {
             document.getElementById('contentContainer').style.display = 'none';
@@ -774,6 +1020,7 @@
             if (newId) {
                 videoId = newId;
                 document.getElementById('ytInput').value = '';
+                syncHeaderAndSidebarVisibility();
                 initPlayer(newId, 1);
             } else {
                 showAlert('Notice', 'Please enter a valid YouTube link or 11-character Video ID.');
